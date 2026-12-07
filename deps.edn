@@ -1,0 +1,42 @@
+;; deps.edn is the Clojure CLI's project file: roughly package.json (Node)
+;; or pom.xml (Java). It is plain EDN data (Clojure's JSON-like format):
+;; {} is a map, [] a vector, keywords look like :this.
+{:paths ["src" "resources"]
+
+ :deps {org.clojure/clojure               {:mvn/version "1.12.0"}
+        ;; HTTP: Ring is the request/response spec, Jetty is the server.
+        ring/ring-jetty-adapter           {:mvn/version "1.12.2"}
+        ;; Routing + middleware (JSON encode/decode via Muuntaja).
+        metosin/reitit-ring               {:mvn/version "0.7.2"}
+        metosin/reitit-middleware         {:mvn/version "0.7.2"}
+        metosin/muuntaja                  {:mvn/version "0.6.10"}
+        ;; Data validation with schemas that are themselves plain data.
+        metosin/malli                     {:mvn/version "0.16.4"}
+        ;; Database: next.jdbc wraps JDBC, HoneySQL builds SQL from maps.
+        com.github.seancorfield/next.jdbc {:mvn/version "1.3.955"}
+        com.github.seancorfield/honeysql  {:mvn/version "2.6.1203"}
+        org.postgresql/postgresql         {:mvn/version "42.7.4"}
+        com.zaxxer/HikariCP               {:mvn/version "5.1.0"}
+        ;; Logging backend for Jetty/Hikari (they log through SLF4J).
+        org.slf4j/slf4j-simple            {:mvn/version "2.0.16"}}
+
+ :aliases
+ {;; clojure -M:run            -> start the HTTP server (runs migrations first)
+  :run     {:main-opts ["-m" "ledger.main"]
+            :jvm-opts  ["-Dorg.slf4j.simpleLogger.defaultLogLevel=warn"]}
+
+  ;; clojure -M:migrate        -> only apply pending SQL migrations
+  :migrate {:main-opts ["-m" "ledger.main" "migrate"]
+            :jvm-opts  ["-Dorg.slf4j.simpleLogger.defaultLogLevel=warn"]}
+
+  ;; clojure -M:dev            -> REPL with dev/user.clj helpers on the path
+  :dev     {:extra-paths ["dev"]
+            :jvm-opts    ["-Dorg.slf4j.simpleLogger.defaultLogLevel=warn"]}
+
+  ;; clojure -M:test           -> run every clojure.test test under test/
+  :test    {:extra-paths ["test"]
+            :extra-deps  {io.github.cognitect-labs/test-runner
+                          {:git/tag "v0.5.1" :git/sha "dfb30dd"}
+                          ring/ring-mock {:mvn/version "0.4.0"}}
+            :jvm-opts    ["-Dorg.slf4j.simpleLogger.defaultLogLevel=warn"]
+            :main-opts   ["-m" "cognitect.test-runner"]}}}
